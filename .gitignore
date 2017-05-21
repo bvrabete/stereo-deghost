@@ -27,3 +27,12 @@
 *.exe
 *.out
 *.app
+
+Debug/*
+Relase/*
+
+.vs/*
+
+
+*.opendb*
+*.VC.db
