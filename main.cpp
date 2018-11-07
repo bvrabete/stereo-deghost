@@ -17,48 +17,6 @@
 #include "Dpx.h"
 #include "Sgi.h"
 
-#if defined(_Windows)
-
-#if defined(__BORLANDC__)
-#include <dir.h>
-#else
-#if defined(_MSC_VER)
-#include <io.h>
-#else
-#include <dirent.h>
-#endif
-
-struct ffblk : public _finddata_t
-{
-#define ff_name name
-	int fsId;
-};
-
-
-
-inline int findfirst( const char * path, ffblk * fb, int attr )
-{
-	//_finddata_t fd = *fb;
-	fb->attrib = attr;
-	fb->fsId = _findfirst( path, fb );
-
-	return ( fb->fsId != 0 ? 0 : 1 );
-}
-
-inline int findnext( ffblk * fb )
-{
-	//_finddata_t fd = *fb;
-	return _findnext( fb->fsId, fb );
-}
-
-inline int findclose( ffblk * fb )
-{
-	return _findclose( fb->fsId );
-}
-
-#endif
-#endif
-
 
 template < typename T >
 T GetMaxValue( int nBitCount = 0 )
@@ -82,7 +40,7 @@ T GetMaxValue( int nBitCount = 0 )
 }
 
 template < typename T >
-int makeGammaLUT( double gamma, T * & pBuffer, unsigned long maxval = 0 )
+int makeGammaLUT( double gamma, T * & pBuffer, T maxval = 0 )
 {
 	static T nMaxVal;
 	if ( maxval == 0 )
@@ -95,8 +53,8 @@ int makeGammaLUT( double gamma, T * & pBuffer, unsigned long maxval = 0 )
 		nMaxVal = maxval;
 	}
 
-	unsigned long i;
-	unsigned long size = nMaxVal + 1;
+	uint32_t i;
+	uint32_t size = nMaxVal + 1;
 	pBuffer = new T[size];
 
 	if ( pBuffer == 0 )
@@ -116,7 +74,7 @@ int makeGammaLUT( double gamma, T * & pBuffer, unsigned long maxval = 0 )
 }
 
 template < typename T >
-int makeUnGammaLUT( double gamma, T * & pBuffer, unsigned long maxval = 0 )
+int makeUnGammaLUT( double gamma, T * & pBuffer, T maxval = 0 )
 {
 	static T nMaxVal;
 	if ( maxval == 0 )
@@ -130,8 +88,8 @@ int makeUnGammaLUT( double gamma, T * & pBuffer, unsigned long maxval = 0 )
 	}
 
 
-	unsigned long i;
-	unsigned long size = nMaxVal + 1;
+	uint32_t i;
+	uint32_t size = nMaxVal + 1;
 	pBuffer = new T[size];
 
 
@@ -153,10 +111,10 @@ int makeUnGammaLUT( double gamma, T * & pBuffer, unsigned long maxval = 0 )
 }
 
 template < typename T, typename F >
-int convertBuffer( F * inBuff, T * outBuffer, unsigned int width, unsigned int height, unsigned char components_count )
+int convertBuffer( F * inBuff, T * outBuffer,  uint32_t width,  uint32_t height,  uint8_t components_count )
 {
-	unsigned int i, j;
-	unsigned char k;
+	 uint32_t i, j;
+	uint8_t k;
 
 
 	F * pIn = inBuff;
@@ -181,12 +139,12 @@ int convertBuffer( F * inBuff, T * outBuffer, unsigned int width, unsigned int h
 
 
 template < typename T, typename F >
-int linear2gamma( F * inBuff, T * outBuffer, T * pGammaLUT, unsigned int width, unsigned int height,
-	 unsigned char components_count )
+int linear2gamma( F * inBuff, T * outBuffer, T * pGammaLUT,  uint32_t width,  uint32_t height,
+	  uint8_t components_count )
 	 {
 		 //static T nMaxVal = GetMaxValue < T > ();
-		 unsigned int i, j;
-		 unsigned char k;
+		  uint32_t i, j;
+		  uint8_t k;
 
 		 F * pIn = inBuff;
 		 T * pOut = outBuffer;
@@ -209,16 +167,16 @@ int linear2gamma( F * inBuff, T * outBuffer, T * pGammaLUT, unsigned int width, 
 
 
 template < typename T, typename F >
-int gamma2linear( T * inBuff, F * outBuffer, T * pUnGammaLUT, unsigned int width, unsigned int height,
-	 unsigned char components_count )
+int gamma2linear( T * inBuff, F * outBuffer, T * pUnGammaLUT,  uint32_t width,  uint32_t height,
+	  uint8_t components_count )
 	 {
 		 //static T nMaxVal = GetMaxValue < T > ();
 
 		 T * pIn = inBuff;
 		 F * pOut = outBuffer;
 
-		 unsigned int i, j;
-		 unsigned char k;
+		  uint32_t i, j;
+		  uint8_t k;
 		 for ( i = 0; i < height; i++ )
 		 {
 			 for ( j = 0; j < width; j++ )
@@ -261,15 +219,15 @@ void computePair( F & vLeft, F & vRight, double dWF )
 }
 
 template < typename F >
-int combineImages( F * pLeft, F * pRight, unsigned int width, unsigned int height, unsigned char components_count,
+int combineImages( F * pLeft, F * pRight,  uint32_t width,  uint32_t height,  uint8_t components_count,
 	 double * pWF, bool bInterlaced = true, bool bAlphaChannelFirst = false )
 	 {
 
 		 F * pL = pLeft;
 		 F * pR = pRight;
 
-		 register unsigned int i, j, k, nStep, nStartComp, nEndComp;
-		 unsigned int nOffsets[3];
+		 register  uint32_t i, j, k, nStep, nStartComp, nEndComp;
+		  uint32_t nOffsets[3];
 
 		 nOffsets[0] = 0;
 
@@ -344,13 +302,13 @@ inline int strcasecmp( const char * a, const char * b )
 
 struct CmdLineParams
 {
-	unsigned nParamFlags;
+	uint32_t nParamFlags;
 	FileNamesList LFileList;
 	FileNamesList RFileList;
-	unsigned int nImgWidth;
-	unsigned int nImgHeight;
-	unsigned int nOutImgWidth;
-	unsigned int nOutImgHeight;
+	 uint32_t nImgWidth;
+	 uint32_t nImgHeight;
+	 uint32_t nOutImgWidth;
+	 uint32_t nOutImgHeight;
 	double dGamma;
 	double dWF[3];
 
@@ -505,7 +463,7 @@ void ProcessCmdLine( int argc, char * * argv, CmdLineParams & params )
 
 
 
-	if ( params.nParamFlags & 0x1 != 0x1 )
+	if ( (params.nParamFlags & 0x1) != 0x1 )
 	{
 		return;
 	}
@@ -606,20 +564,21 @@ void usage( void )
 
 int main( int argc, char * argv[] )
 {
-	unsigned char * pLInBuffer, * pRInBuffer;
-	unsigned char * pGammaLUT, * pUnGammaLUT;
+	 uint8_t * pLInBuffer, * pRInBuffer;
+	 uint8_t * pGammaLUT, * pUnGammaLUT;
 
 	double * pLOutBuffer, * pROutBuffer;
 
-	unsigned int nWidth  = 1920;
-	unsigned int nHeight = 1080;
-	unsigned char nBPC   = 1;
+	 uint32_t nWidth  = 1920;
+	 uint32_t nHeight = 1080;
+	 uint8_t nBPC   = 1;
 
-	unsigned int nPixelCount = nWidth * nHeight;
+	 uint32_t nPixelCount = nWidth * nHeight;
 
 	double gamma = 2.6;
 
-	unsigned char i, compCount;
+	// uint8_t i;
+	 uint8_t compCount;
 
 	SGI_HEADER sgiHeader;
 	DPX_HEADER dpxHeader;
@@ -697,8 +656,8 @@ int main( int argc, char * argv[] )
 
 	bool bSwap;
 	bool bInterlaced, bAlphaChannelFirst;
-	unsigned short nBitDepth;
-	unsigned int nMaxVal;
+	 uint8_t nBitDepth;
+	 uint32_t nMaxVal;
 
 	if ( lFile.is_open() )
 	{
@@ -771,7 +730,7 @@ int main( int argc, char * argv[] )
 
 			nWidth = sgiHeader.XSize;
 			nHeight = sgiHeader.YSize;
-			compCount = sgiHeader.ZSize;
+			compCount = static_cast< uint8_t>(sgiHeader.ZSize);
 			nBPC = sgiHeader.BPC;
 
 			nBitDepth = nBPC << 3;
@@ -783,7 +742,7 @@ int main( int argc, char * argv[] )
 			cerr << "This file type is not supported" << endl;
 		}
 
-		nMaxVal = GetMaxValue < unsigned int > ( nBitDepth );
+		nMaxVal = GetMaxValue <  uint32_t > ( nBitDepth );
 
 #if defined(__12_bit__)
 		nBitDepth = 10;
@@ -796,9 +755,9 @@ int main( int argc, char * argv[] )
 			{
 				case 1:
 
-					if ( !makeGammaLUT < unsigned char > ( gamma, pGammaLUT, nMaxVal ) )
+					if ( !makeGammaLUT <  uint8_t > ( gamma, pGammaLUT, nMaxVal ) )
 					{
-						if ( makeUnGammaLUT < unsigned char > ( gamma, pUnGammaLUT, nMaxVal ) )
+						if ( makeUnGammaLUT <  uint8_t > ( gamma, pUnGammaLUT, nMaxVal ) )
 						{
 							cerr << "Error building LUT's " << endl;
 							delete[] pGammaLUT;
@@ -814,9 +773,9 @@ int main( int argc, char * argv[] )
 					break;
 
 				case 2:
-					if ( !makeGammaLUT < unsigned short > ( gamma, reinterpret_cast < unsigned short * > ( pGammaLUT ), nMaxVal ) )
+					if ( !makeGammaLUT < uint16_t > ( gamma, reinterpret_cast < uint16_t * &> ( pGammaLUT ), nMaxVal ) )
 					{
-						if ( makeUnGammaLUT < unsigned short > ( gamma, reinterpret_cast < unsigned short * > ( pUnGammaLUT ), nMaxVal ) )
+						if ( makeUnGammaLUT < uint16_t > ( gamma, reinterpret_cast < uint16_t * &> ( pUnGammaLUT ), nMaxVal ) )
 						{
 							cerr << "Error building LUT's " << endl;
 							delete[] pGammaLUT;
@@ -843,8 +802,8 @@ int main( int argc, char * argv[] )
 
 		nPixelCount = nWidth * nHeight;
 
-		pLInBuffer = new unsigned char[nPixelCount * compCount * nBPC];
-		pRInBuffer = new unsigned char[nPixelCount * compCount * nBPC];
+		pLInBuffer = new  uint8_t[nPixelCount * compCount * nBPC];
+		pRInBuffer = new  uint8_t[nPixelCount * compCount * nBPC];
 
 		pLOutBuffer = new double[nPixelCount * compCount];
 		pROutBuffer = new double[nPixelCount * compCount];
@@ -879,8 +838,8 @@ int main( int argc, char * argv[] )
 
 
 		bool bEqualFileSize;
-		int nFileSize;
-		unsigned int i, j, k;
+		//int nFileSize;
+		 uint32_t i, j; // , k;
 
 		if ( lFile.is_open() )
 		{
@@ -937,8 +896,8 @@ int main( int argc, char * argv[] )
 
 
 
-							unsigned short * pLDest = reinterpret_cast < unsigned short * > ( pLInBuffer );
-							unsigned short * pRDest = reinterpret_cast < unsigned short * > ( pRInBuffer );
+							uint16_t * pLDest = reinterpret_cast < uint16_t * > ( pLInBuffer );
+							uint16_t * pRDest = reinterpret_cast < uint16_t * > ( pRInBuffer );
 
 
 							nBitDepth = dpxHeader.dpxInfoHeader.ihImageElements[0].ieBitDepth;
@@ -955,7 +914,7 @@ int main( int argc, char * argv[] )
 									{
 										// Change byte order to the current machine's one
 
-										for ( unsigned int i = 0; i < nWidth * nHeight * compCount; i++ )
+										for (  uint32_t i = 0; i < nWidth * nHeight * compCount; i++ )
 										{
 											SwapBytes( * pLDest );
 											SwapBytes( * pRDest );
@@ -969,9 +928,9 @@ int main( int argc, char * argv[] )
 								case 10:
 									{
 
-										unsigned int * pLSrc    = reinterpret_cast < unsigned int * > ( pLOutBuffer );
-										unsigned int * pRSrc    = reinterpret_cast < unsigned int * > ( pROutBuffer );
-										unsigned int nLineLoops = ( dpxHeader.dpxInfoHeader.ihPixelsPerLine * compCount ) / 3;
+										 uint32_t * pLSrc    = reinterpret_cast <  uint32_t * > ( pLOutBuffer );
+										 uint32_t * pRSrc    = reinterpret_cast <  uint32_t * > ( pROutBuffer );
+										 uint32_t nLineLoops = ( dpxHeader.dpxInfoHeader.ihPixelsPerLine * compCount ) / 3;
 
 										switch ( dpxHeader.dpxInfoHeader.ihImageElements[0].iePacking )
 										{
@@ -1031,9 +990,9 @@ int main( int argc, char * argv[] )
 
 								case 12:
 									{
-										unsigned short * pLSrc  = reinterpret_cast < unsigned short * > ( pLOutBuffer );
-										unsigned short * pRSrc  = reinterpret_cast < unsigned short * > ( pROutBuffer );
-										unsigned int nLineLoops = ( dpxHeader.dpxInfoHeader.ihPixelsPerLine * compCount );
+										uint16_t * pLSrc  = reinterpret_cast < uint16_t * > ( pLOutBuffer );
+										uint16_t * pRSrc  = reinterpret_cast < uint16_t * > ( pROutBuffer );
+										 uint32_t nLineLoops = ( dpxHeader.dpxInfoHeader.ihPixelsPerLine * compCount );
 
 										switch ( dpxHeader.dpxInfoHeader.ihImageElements[0].iePacking )
 										{
@@ -1113,11 +1072,11 @@ int main( int argc, char * argv[] )
 								if ( bSwap && ( nBPC == 2 ) )
 								{
 
-									unsigned short * pLDest = reinterpret_cast < unsigned short * > ( pLInBuffer );
-									unsigned short * pRDest = reinterpret_cast < unsigned short * > ( pRInBuffer );
+									uint16_t * pLDest = reinterpret_cast < uint16_t * > ( pLInBuffer );
+									uint16_t * pRDest = reinterpret_cast < uint16_t * > ( pRInBuffer );
 
 									// Change byte order to the current machine's one
-									for ( unsigned int i = 0; i < nWidth * nHeight * compCount; i++ )
+									for (  uint32_t i = 0; i < nWidth * nHeight * compCount; i++ )
 									{
 										SwapBytes( * pLDest );
 										SwapBytes( * pRDest );
@@ -1138,9 +1097,9 @@ int main( int argc, char * argv[] )
 
 								if ( bHasGamma )
 								{
-									gamma2linear < unsigned char,
+									gamma2linear <  uint8_t,
 										 double > ( pLInBuffer, pLOutBuffer, pUnGammaLUT, nWidth, nHeight, compCount );
-									gamma2linear < unsigned char,
+									gamma2linear <  uint8_t,
 										 double > ( pRInBuffer, pROutBuffer, pUnGammaLUT, nWidth, nHeight, compCount );
 								}
 								else
@@ -1155,9 +1114,9 @@ int main( int argc, char * argv[] )
 
 								if ( bHasGamma )
 								{
-									linear2gamma < unsigned char,
+									linear2gamma <  uint8_t,
 										 double > ( pLOutBuffer, pLInBuffer, pGammaLUT, nWidth, nHeight, compCount );
-									linear2gamma < unsigned char,
+									linear2gamma <  uint8_t,
 										 double > ( pROutBuffer, pRInBuffer, pGammaLUT, nWidth, nHeight, compCount );
 								}
 								else
@@ -1171,20 +1130,20 @@ int main( int argc, char * argv[] )
 							case 2:
 								if ( bHasGamma )
 								{
-									gamma2linear < unsigned short,
-										 double > ( reinterpret_cast < unsigned short * > ( pLInBuffer ),
-										 pLOutBuffer, reinterpret_cast < unsigned short * > ( pUnGammaLUT ),
+									gamma2linear < uint16_t,
+										 double > ( reinterpret_cast < uint16_t * > ( pLInBuffer ),
+										 pLOutBuffer, reinterpret_cast < uint16_t * > ( pUnGammaLUT ),
 										 nWidth, nHeight, compCount );
-									gamma2linear < unsigned short,
-										 double > ( reinterpret_cast < unsigned short * > ( pRInBuffer ),
-										 pROutBuffer, reinterpret_cast < unsigned short * > ( pUnGammaLUT ),
+									gamma2linear < uint16_t,
+										 double > ( reinterpret_cast < uint16_t * > ( pRInBuffer ),
+										 pROutBuffer, reinterpret_cast < uint16_t * > ( pUnGammaLUT ),
 										 nWidth, nHeight, compCount );
 								}
 								else
 								{
-									convertBuffer( reinterpret_cast < unsigned short * > ( pLInBuffer ),
+									convertBuffer( reinterpret_cast < uint16_t * > ( pLInBuffer ),
 										 pLOutBuffer, nWidth, nHeight, compCount );
-									convertBuffer( reinterpret_cast < unsigned short * > ( pRInBuffer ),
+									convertBuffer( reinterpret_cast < uint16_t * > ( pRInBuffer ),
 										 pROutBuffer, nWidth, nHeight, compCount );
 								}
 
@@ -1194,18 +1153,18 @@ int main( int argc, char * argv[] )
 
 								if ( bHasGamma )
 								{
-									linear2gamma < unsigned short,
-										 double > ( pLOutBuffer, reinterpret_cast < unsigned short * > ( pLInBuffer ),
-										 reinterpret_cast < unsigned short * > ( pGammaLUT ), nWidth, nHeight, compCount );
-									linear2gamma < unsigned short,
-										 double > ( pROutBuffer, reinterpret_cast < unsigned short * > ( pRInBuffer ),
-										 reinterpret_cast < unsigned short * > ( pGammaLUT ), nWidth, nHeight, compCount );
+									linear2gamma < uint16_t,
+										 double > ( pLOutBuffer, reinterpret_cast < uint16_t * > ( pLInBuffer ),
+										 reinterpret_cast < uint16_t * > ( pGammaLUT ), nWidth, nHeight, compCount );
+									linear2gamma < uint16_t,
+										 double > ( pROutBuffer, reinterpret_cast < uint16_t * > ( pRInBuffer ),
+										 reinterpret_cast < uint16_t * > ( pGammaLUT ), nWidth, nHeight, compCount );
 								}
 								else
 								{
-									convertBuffer( pLOutBuffer, reinterpret_cast < unsigned short * > ( pLInBuffer ),
+									convertBuffer( pLOutBuffer, reinterpret_cast < uint16_t * > ( pLInBuffer ),
 										 nWidth, nHeight, compCount );
-									convertBuffer( pROutBuffer, reinterpret_cast < unsigned short * > ( pRInBuffer ),
+									convertBuffer( pROutBuffer, reinterpret_cast < uint16_t * > ( pRInBuffer ),
 										 nWidth, nHeight, compCount );
 								}
 
@@ -1235,13 +1194,13 @@ int main( int argc, char * argv[] )
 							}
 							else
 							{
-								unsigned short * pLSrc = reinterpret_cast < unsigned short * > ( pLInBuffer );
-								unsigned short * pRSrc = reinterpret_cast < unsigned short * > ( pRInBuffer );
+								uint16_t * pLSrc = reinterpret_cast < uint16_t * > ( pLInBuffer );
+								uint16_t * pRSrc = reinterpret_cast < uint16_t * > ( pRInBuffer );
 
-								unsigned char * pLWriteBuffer = pLInBuffer;
-								unsigned char * pRWriteBuffer = pRInBuffer;
+								 uint8_t * pLWriteBuffer = pLInBuffer;
+								 uint8_t * pRWriteBuffer = pRInBuffer;
 
-								unsigned int nWriteBufferSize = nPixelCount * compCount * nBPC;
+								 uint32_t nWriteBufferSize = nPixelCount * compCount * nBPC;
 
 #if defined(__12_bit__)
 								nBitDepth = 12;
@@ -1256,9 +1215,9 @@ int main( int argc, char * argv[] )
 										case 10:
 											dpxHeader.dpxInfoHeader.ihImageElements[0].iePacking = 1;
 											{
-												unsigned int * pLDest   = reinterpret_cast < unsigned int * > ( pLOutBuffer );
-												unsigned int * pRDest   = reinterpret_cast < unsigned int * > ( pROutBuffer );
-												unsigned int nLineLoops = ( dpxHeader.dpxInfoHeader.ihPixelsPerLine * compCount ) / 3;
+												 uint32_t * pLDest   = reinterpret_cast <  uint32_t * > ( pLOutBuffer );
+												 uint32_t * pRDest   = reinterpret_cast <  uint32_t * > ( pROutBuffer );
+												 uint32_t nLineLoops = ( dpxHeader.dpxInfoHeader.ihPixelsPerLine * compCount ) / 3;
 
 												for ( int iecnt = 0; iecnt < dpxHeader.dpxInfoHeader.ihImageElCount; iecnt++ )
 												{
@@ -1299,8 +1258,8 @@ int main( int argc, char * argv[] )
 
 												nWriteBufferSize = nHeight * nLineLoops * 4;
 
-												pLWriteBuffer = reinterpret_cast < unsigned char * > ( pLOutBuffer );
-												pRWriteBuffer = reinterpret_cast < unsigned char * > ( pROutBuffer );
+												pLWriteBuffer = reinterpret_cast <  uint8_t * > ( pLOutBuffer );
+												pRWriteBuffer = reinterpret_cast <  uint8_t * > ( pROutBuffer );
 
 											}
 
@@ -1310,7 +1269,7 @@ int main( int argc, char * argv[] )
 											dpxHeader.dpxInfoHeader.ihImageElements[0].iePacking = 1;
 
 											{
-												unsigned int nLineLoops = ( dpxHeader.dpxInfoHeader.ihPixelsPerLine * compCount );
+												 uint32_t nLineLoops = ( dpxHeader.dpxInfoHeader.ihPixelsPerLine * compCount );
 
 												for ( int iecnt = 0; iecnt < dpxHeader.dpxInfoHeader.ihImageElCount; iecnt++ )
 												{

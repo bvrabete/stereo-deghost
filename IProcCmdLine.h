@@ -19,15 +19,15 @@ typedef std::list<std::string> FileNamesList;
 
 struct CmdLineParams{
 	FileNamesList filelist;
-	unsigned int nParamFlags;
+	 uint32_t nParamFlags;
 	bool bWinByteOrder;
-	unsigned int nImgWidth;
-	unsigned int nImgHeight;
-	unsigned int nOutImgWidth;
-	unsigned int nOutImgHeight;
-	unsigned char NumberOfChannels;
-	unsigned char BytesPerChannel;
-	unsigned char OutBytesBytesPerChannel;
+	 uint32_t nImgWidth;
+	 uint32_t nImgHeight;
+	 uint32_t nOutImgWidth;
+	 uint32_t nOutImgHeight;
+	 uint8_t NumberOfChannels;
+	 uint8_t BytesPerChannel;
+	 uint8_t OutBytesBytesPerChannel;
 	std::string sInDir;
 	std::string sOutDir;
 

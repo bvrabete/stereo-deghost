@@ -107,7 +107,7 @@ bool DirectoryExists(const char* pDir)
 		return false;
 	}
 
-	return (access(pDir, 0) == 0);
+	return (_access(pDir, 0) == 0);
 }
 
 string GetTempDir( void )

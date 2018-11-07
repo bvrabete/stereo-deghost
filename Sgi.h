@@ -18,7 +18,7 @@
  * Fixed the header: SGI files are stored in big endian format
  * Revision 1.1 2004/07/22 15:25:52GMT-05:00 vrabete
  * Initial revision
- * Member added to project d:/MKS_Projects/Digital_Cinema/DC_image_proc/CinePIX/FileFormats/project.pj
+ * 
  *
  */
 
@@ -38,19 +38,19 @@ using namespace std;
 class SGI_HEADER
 {
 public:
-	short          Magic;         // IRIS image file magic number
-	char           Storage;       // Storage format: 0 uncompressed, 1 compressed
-	char           BPC;           // Number of bytes per pixel channel
-	unsigned short Dimension;     // Number of dimensions
-	unsigned short XSize;         // X size in pixels
-	unsigned short YSize;         // Y size in pixels
-	unsigned short ZSize;         // Number of color channels
-	long           PixMin;        // Minimum pixel value
-	long           PixMax;        // Maximum pixel value
-	char           Dummy1[4];     // Ignored
-	char           ImageName[80]; // Image name
-	long           ColorMap;      // Colormap ID
-	char           Dummy2[404];   // Ignored
+	uint16_t Magic;         // IRIS image file magic number
+	uint8_t  Storage;       // Storage format: 0 uncompressed, 1 compressed
+	uint8_t  BPC;           // Number of bytes per pixel channel
+	uint16_t Dimension;     // Number of dimensions
+	uint16_t XSize;         // X size in pixels
+	uint16_t YSize;         // Y size in pixels
+	uint16_t ZSize;         // Number of color channels
+	uint32_t PixMin;        // Minimum pixel value
+	uint32_t PixMax;        // Maximum pixel value
+	uint8_t  Dummy1[4];     // Ignored
+	uint8_t  ImageName[80]; // Image name
+	uint32_t ColorMap;      // Colormap ID
+	uint8_t  Dummy2[404];   // Ignored
 
 protected:
 

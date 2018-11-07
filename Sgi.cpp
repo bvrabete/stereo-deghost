@@ -1,4 +1,4 @@
-/* (c) Copyright 2003, DALSA Corp.
+/* 
  *
  * Sgi.cpp
  *
@@ -17,7 +17,6 @@
  * Fixed the header: SGI files are stored in big endian format
  * Revision 1.1 2004/07/22 15:25:51GMT-05:00 vrabete
  * Initial revision
- * Member added to project d:/MKS_Projects/Digital_Cinema/DC_image_proc/CinePIX/FileFormats/project.pj
  *
  */
 

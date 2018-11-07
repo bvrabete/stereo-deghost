@@ -39,6 +39,49 @@
 namespace DSFileRoutines
 {
 
+#if defined(_Windows)
+
+#if defined(__BORLANDC__)
+#include <dir.h>
+#else
+#if defined(_MSC_VER)
+#include <io.h>
+#else
+#include <dirent.h>
+#endif
+
+struct ffblk : public _finddata_t
+{
+#define ff_name name
+	int fsId;
+};
+
+
+
+inline int findfirst(const char * path, ffblk * fb, int attr)
+{
+	//_finddata_t fd = *fb;
+	fb->attrib = attr;
+	fb->fsId = _findfirst(path, fb);
+
+	return (fb->fsId != 0 ? 0 : 1);
+}
+
+inline int findnext(ffblk * fb)
+{
+	//_finddata_t fd = *fb;
+	return _findnext(fb->fsId, fb);
+}
+
+inline int findclose(ffblk * fb)
+{
+	return _findclose(fb->fsId);
+}
+
+#endif
+#endif
+
+
 #if (defined (_Windows) || defined(_WIN32))
 	const char cTPDelimiter = '\\';
 #elif defined (__linux__)

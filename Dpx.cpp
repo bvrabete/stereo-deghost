@@ -6,14 +6,14 @@
 #include "Dpx.h"
 
 
-unsigned int DPX_HEADER::ctMagicNumber = 0x53445058;
+uint32_t DPX_HEADER::ctMagicNumber = 0x53445058;
 
 //SystemByteEncoding DPX_HEADER::m_ByteEncoding;
 
 DPX_FILE_HEADER::DPX_FILE_HEADER( void )
 {
 	dfMagicNumber = 0x53445058;
-	sprintf( dfHeaderVersion, "V2.0" );
+	sprintf_s( dfHeaderVersion, "V2.0" );
 
 	dfDittoKey = 0xFFFF;
 	/* same as previous frame */
@@ -24,11 +24,11 @@ DPX_FILE_HEADER::DPX_FILE_HEADER( void )
 	memset( dfImageFileName, 0, sizeof( dfImageFileName ) - 1 );
 
 
-	sprintf( dfCreationDate, "%.4d:%.2d:%.2d:%.2d:%.2d:%.2dZ", 2002, 12, 6, 8, 0, 12 );
+	snprintf( dfCreationDate, sizeof(dfCreationDate), "%.4d:%.2d:%.2d:%.2d:%.2d:%.2dZ", 2002, 12, 6, 8, 0, 12 );
 
 	strcpy( dfCreator, "Raw2DPX program" );
 	strcpy( dfProjectName, "Palomar" );
-	strcpy( dfCopyright, "(C) DALSA 2002-2004" );
+	strcpy( dfCopyright, "(C) Blaxoft" );
 
 	/* memset(&dpx_header.dpxFileHeader.dfImageFileName, 0, 624); */
 
@@ -42,7 +42,7 @@ void DPX_HEADER::InitHeader( int frame_width, int frame_height, int comp_count, 
 {
 	strncpy( ( char * ) ( & ( dpxFileHeader.dfMagicNumber ) ), "SDPX", 4 );
 	//dpxFileHeader.dfMagicNumber = 0x53445058;
-	sprintf( dpxFileHeader.dfHeaderVersion, "V2.0" );
+	snprintf( dpxFileHeader.dfHeaderVersion, sizeof(dpxFileHeader.dfHeaderVersion), "V2.0" );
 
 	dpxFileHeader.dfDittoKey = 0xFFFF;
 	/* same as previous frame */
@@ -58,11 +58,12 @@ void DPX_HEADER::InitHeader( int frame_width, int frame_height, int comp_count, 
 
 	memset( & dpxFileHeader.dfDittoKey, 0, 16 );
 
-	sprintf( dpxFileHeader.dfCreationDate, "%.4d:%.2d:%.2d:%.2d:%.2d:%.2dZ", 2002, 12, 6, 8, 0, 12 );
+	snprintf( dpxFileHeader.dfCreationDate, sizeof(dpxFileHeader.dfCreationDate), 
+		"%.4d:%.2d:%.2d:%.2d:%.2d:%.2dZ", 2002, 12, 6, 8, 0, 12 );
 
 	strcpy( dpxFileHeader.dfCreator, "Raw2DPX program" );
 	strcpy( dpxFileHeader.dfProjectName, "Palomar" );
-	strcpy( dpxFileHeader.dfCopyright, "(C) DALSA 2002-2005" );
+	strcpy( dpxFileHeader.dfCopyright, "(C) Blaxoft" );
 
 	/* memset(&dpxFileHeader.dfImageFileName, 0, 624); */
 
@@ -101,7 +102,7 @@ void DPX_HEADER::InitHeader( int frame_width, int frame_height, int comp_count, 
 		dpxInfoHeader.ihImageElements[i].ieColorimetricType = 6;
 		/* ??? */
 		dpxInfoHeader.ihImageElements[i].ieBitDepth = comp_size;
-		/* (unsigned char)pixel_size; */
+		/* ( uint8_t)pixel_size; */
 		dpxInfoHeader.ihImageElements[i].iePacking = 0;
 		/* Packed into 32-bit words */
 		dpxInfoHeader.ihImageElements[i].ieEncoding = 0;
@@ -222,7 +223,7 @@ istream & operator >> ( istream & in_data, DPX_IMG_INFO_HEADER & ih )
 
 istream & operator >> ( istream & in_data, DPX_HEADER & header )
 {
-	unsigned short i;
+	uint16_t i;
 
 	in_data >> header.dpxFileHeader;
 

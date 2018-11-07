@@ -17,21 +17,21 @@ class DPX_FILE_HEADER
 {
 public:
 	/* Magic number (SDPX ASCII). (Core) */
-	unsigned int dfMagicNumber;
+	 uint32_t dfMagicNumber;
 	/* Offset to image data in bytes. (Core) */
-	unsigned int dfOffBits;
+	 uint32_t dfOffBits;
 	/* Version number of header format (V2.0). (Core) */
 	char dfHeaderVersion[8];
 	/* Total image file size in bytes (including file header). (Core) */
-	unsigned int dfFileSize;
+	 uint32_t dfFileSize;
 	/* Ditto key (0 = same as previous frame; 1 = new) */
-	unsigned int dfDittoKey;
+	 uint32_t dfDittoKey;
 	/* Generic section header length in bytes */
-	unsigned int dfGenHeaderLen;
+	 uint32_t dfGenHeaderLen;
 	/* Industry specific header length in bytes */
-	unsigned int dfIndHeaderLen;
+	 uint32_t dfIndHeaderLen;
 	/* User-defined header length in bytes */
-	unsigned int dfUsrDefHeaderLen;
+	 uint32_t dfUsrDefHeaderLen;
 	/* Image filename */
 	char dfImageFileName[100];
 	/* Creation date/time: yyyy:mm:dd:hh:mm:ssLTZ */
@@ -43,7 +43,7 @@ public:
 	/* Right to use or copyright statement */
 	char dfCopyright[200];
 	/* Encryption key (FFFFFFFF unencrypted) */
-	unsigned int dfEncryptionKey;
+	 uint32_t dfEncryptionKey;
 	/* Reserved for future use */
 	char dfReserved[104];
 
@@ -80,33 +80,33 @@ class DPX_IMG_ELEMENT
 {
 public:
 	/* Data sign (0 = unsigned; 1 = signed). Core set images are unsigned. (Core) */
-	unsigned int ieDataSign;
+	 uint32_t ieDataSign;
 	/* Reference low data code value */
-	unsigned int ieRefLowDataCodeVal;
+	 uint32_t ieRefLowDataCodeVal;
 	/* Reference low quantity represented */
 	float ieRefLowQuantity;
 	/* Reference high data code value */
-	unsigned int ieRefHiDataCodeVal;
+	 uint32_t ieRefHiDataCodeVal;
 	/* Reference high quantity represented */
 	float ieRefHiQuality;
 	/* Descriptor. (Core) */
-	unsigned char ieDescriptor;
+	 uint8_t ieDescriptor;
 	/* Transfer characteristic. (Core) */
-	unsigned char ieTransferType;
+	 uint8_t ieTransferType;
 	/* Colorimetric specification. (Core) */
-	unsigned char ieColorimetricType;
+	 uint8_t ieColorimetricType;
 	/* Bit depth. (Core) */
-	unsigned char ieBitDepth;
+	 uint8_t ieBitDepth;
 	/* Packing. (Core) */
-	unsigned short iePacking;
+	uint16_t iePacking;
 	/* Encoding. (Core) */
-	unsigned short ieEncoding;
+	uint16_t ieEncoding;
 	/* Offset to data. (Core) */
-	unsigned int ieOffTodata;
+	 uint32_t ieOffTodata;
 	/* End-of-line padding */
-	unsigned int ieEOLPadding;
+	 uint32_t ieEOLPadding;
 	/* End-of-image padding */
-	unsigned int ieEOIPadding;
+	 uint32_t ieEOIPadding;
 	/* Description of image element */
 	char ieDescription[32];
 
@@ -126,7 +126,7 @@ public:
 		ieColorimetricType = 6;
 		/* ??? */
 		ieBitDepth = 16;
-		/* (unsigned char)pixel_size; */
+		/* ( uint8_t)pixel_size; */
 		iePacking = 1;
 		/* Packed into 32-bit words */
 		ieEncoding = 0;
@@ -170,13 +170,13 @@ class DPX_IMG_INFO_HEADER
 public:
 
 	/* Image orientation (see table 2).. (Core) */
-	unsigned short ihImageOrientation;
+	uint16_t ihImageOrientation;
 	/* Number of image elements (1 - 8). (Core) */
-	unsigned short ihImageElCount;
+	uint16_t ihImageElCount;
 	/* Pixels per line. (Core) */
-	unsigned int ihPixelsPerLine;
+	 uint32_t ihPixelsPerLine;
 	/* Lines per image element. (Core) */
-	unsigned int ihLinesPerImageEl;
+	 uint32_t ihLinesPerImageEl;
 	/* Eight image element structures */
 	DPX_IMG_ELEMENT ihImageElements[8];
 	/* Reserved for future use */
@@ -209,17 +209,17 @@ class DPX_IMG_SRC_INFO_HEADER
 {
 public:
 	/* X offset */
-	unsigned int ishXOffset;
+	 uint32_t ishXOffset;
 	/* Y offset */
-	unsigned int ishYOffset;
+	 uint32_t ishYOffset;
 	/* X center */
 	float ishXCenter;
 	/* Y center */
 	float ishYCenter;
 	/* X original size */
-	unsigned int ishXOrigSize;
+	 uint32_t ishXOrigSize;
 	/* Y original size */
-	unsigned int ishYOrigSize;
+	 uint32_t ishYOrigSize;
 	/* Source image filename */
 	char ishSrcFileName[100];
 	/* Source image date/time: yyyy:mm:dd:hh:mm:ssLTZ */
@@ -229,9 +229,9 @@ public:
 	/* Input device serial number */
 	char ishInDeviceSN[32];
 	/* Border validity: XL, XR, YT, YB border */
-	unsigned short ishBorderValidity[4];
+	uint16_t ishBorderValidity[4];
 	/* Pixel aspect ratio (horizontal:vertical) */
-	unsigned int ishAspectRatio[2];
+	 uint32_t ishAspectRatio[2];
 
 
 
@@ -324,11 +324,11 @@ public:
 	/* Format - e.g. Academy */
 	char fihFormat[32];
 	/* Frame position in sequence */
-	unsigned int fihFramePosInSeq;
+	 uint32_t fihFramePosInSeq;
 	/* Sequence length (frames) */
-	unsigned int fihSeqLen;
+	 uint32_t fihSeqLen;
 	/* Held count (1 = default) */
-	unsigned int fihHeldCnt;
+	 uint32_t fihHeldCnt;
 	/* Frame rate of original (frames/s) */
 	float fihOrigFrameRate;
 	/* Shutter angle of camera in degrees */
@@ -387,17 +387,17 @@ class DPX_TV_INFO_HEADER
 {
 public:
 	/* SMPTE time code */
-	unsigned int tvihTimeCode;
+	 uint32_t tvihTimeCode;
 	/* SMPTE user bits */
-	unsigned int tvihUserBits;
+	 uint32_t tvihUserBits;
 	/* Interlace (0 = noninterlaced; 1 = 2:1 interlace) */
-	unsigned char tvihInterlace;
+	 uint8_t tvihInterlace;
 	/* Field number */
-	unsigned char tvihFieldNo;
+	 uint8_t tvihFieldNo;
 	/* Video signal standard (see ) */
-	unsigned char tvihVSignalStandard;
+	 uint8_t tvihVSignalStandard;
 	/* Zero (for byte alignment) */
-	unsigned char tvihZero;
+	 uint8_t tvihZero;
 	/* Horizontal sampling rate (Hz) */
 	float tvihHSampRate;
 	/* Vertical sampling rate (Hz) */
@@ -467,7 +467,7 @@ public:
 	/* Reserved for future use. Filled with 0 for version 1.0 */
 	char udhReserved[6200];
 	/* user defined data size */
-	unsigned int udhSize;
+	 uint32_t udhSize;
 
 	size_t GetDataSize( void )
 	{
@@ -482,7 +482,7 @@ public:
 
 	friend ostream & operator << ( ostream & out_data, DPX_USER_DEF_HEADER & udh )
 	{
-		unsigned int nSize = udh.GetDataSize();
+		 uint32_t nSize = udh.GetDataSize();
 
 		if ( udh.udhSize > nSize )
 		{
@@ -495,7 +495,7 @@ public:
 
 	friend istream & operator >> ( istream & in_data, DPX_USER_DEF_HEADER & udh )
 	{
-		unsigned int nSize = udh.GetDataSize();
+		 uint32_t nSize = udh.GetDataSize();
 
 		if ( udh.udhSize > nSize )
 		{
@@ -525,7 +525,7 @@ public:
 	/* User defined information */
 	DPX_USER_DEF_HEADER dpxUserDefInfoHeader;
 	/* Magic number for this platform. */
-	static unsigned int ctMagicNumber;
+	static  uint32_t ctMagicNumber;
 
 protected:
 

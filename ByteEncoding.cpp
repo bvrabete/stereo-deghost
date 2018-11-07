@@ -1,4 +1,4 @@
-// (c) Copyright 2005, DALSA Corp.
+// 
 //
 // ByteEncoding.cpp
 //
@@ -14,7 +14,7 @@
 // $Log: ByteEncoding.cpp  $
 // Revision 1.1 2005/02/22 13:18:59EST vrabete 
 // Initial revision
-// Member added to project d:/MKS_Projects/Digital_Cinema/DC_image_proc/CinePIX/FileFormats/project.pj
+//
 //
 //
 //

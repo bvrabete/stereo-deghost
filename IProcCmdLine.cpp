@@ -3,7 +3,6 @@
 #include <stdlib.h>
 #include <iostream>
 #include <string>
-#include <io.h>
 
 #pragma hdrstop
 
@@ -140,7 +139,7 @@ void ProcessCmdLine(int argc, char** argv, CmdLineParams& params)
 		}
 	}
 
-	if (params.nParamFlags & 0x1 != 0x1)
+	if ((params.nParamFlags & 0x1) != 0x1)
 	{
 		return;
 	}

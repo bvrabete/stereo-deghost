@@ -1,5 +1,4 @@
-/* (c) Copyright 2005, DALSA Corp.
-*
+/* 
 * ByteEncoding.h
 *
 * Description:
@@ -20,13 +19,14 @@
 * Static members
 * Revision 1.1 2005/01/18 17:38:42EST vrabete
 * Initial revision
-* Member added to project d:/MKS_Projects/Digital_Cinema/DC_image_proc/CinePIX/FileFormats/project.pj
+* 
 */
 
 #if !defined(__BYTE_ENCODING_H__)
 #define __BYTE_ENCODING_H__
 
 #include <stdlib.h>
+#include <stdint.h>
 
 class SystemByteEncoding
 {
@@ -36,8 +36,8 @@ public:
 protected:
 	typedef union
 	{
-		unsigned char m_char[4];
-		unsigned int m_short;
+		 uint8_t m_char[4];
+		 uint32_t m_short;
 	} _helper;
 
 	static _helper m_uData;
@@ -51,8 +51,8 @@ public:
 template <class T>
 T SwapBytes( T& value)
 {
-	register unsigned char *pe, *ps = reinterpret_cast<unsigned char*>(&value);
-	register unsigned char c;
+	register  uint8_t *pe, *ps = reinterpret_cast< uint8_t*>(&value);
+	register  uint8_t c;
 	register size_t s = (sizeof (T));
 
 	pe = ps + s - 1;
@@ -68,16 +68,16 @@ T SwapBytes( T& value)
 	return value;
 }
 
-inline unsigned short SwapBytes( unsigned short& value )
+inline uint16_t SwapBytes( uint16_t& value )
 {
-	register unsigned char *p = reinterpret_cast<unsigned char*>(&value);
-	register unsigned char c = p[0];
+	register  uint8_t *p = reinterpret_cast< uint8_t*>(&value);
+	register  uint8_t c = p[0];
 	p[0] = p[1];
 	p[1] = c;
 	return value;
 }
 
-inline unsigned char SwapBytes( unsigned char& value )
+inline  uint8_t SwapBytes(  uint8_t& value )
 {
 	return value;
 }
