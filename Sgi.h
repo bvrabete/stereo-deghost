@@ -1,5 +1,4 @@
-/* (c) Copyright 2003, DALSA Corp.
- *
+/*
  * Sgi.h
  *
  * Description:
