@@ -11,12 +11,23 @@ In stereoscopic 3D projection and display systems (polarized, active shutter, or
 Because light intensity adds linearly in the physical world (and in the eye/projector), crosstalk compensation must be performed in **linear light space** rather than gamma-encoded pixel space:
 
 1. **Linearize:** Convert encoded left and right pixel values to linear light using the target display's gamma:
-   $$L_{\text{lin}} = L^{\gamma}, \quad R_{\text{lin}} = R^{\gamma}$$
+
+   ```math
+   L_{\text{lin}} = L^{\gamma}, \quad R_{\text{lin}} = R^{\gamma}
+   ```
+
 2. **Compensate:** Subtract the weighted opposite-eye leakage per channel (clamped to zero):
-   $$L'_{\text{lin}} = \max(0,\; L_{\text{lin}} - w \cdot R_{\text{lin}}), \quad R'_{\text{lin}} = \max(0,\; R_{\text{lin}} - w \cdot L_{\text{lin}})$$
+
+   ```math
+   L'_{\text{lin}} = \max(0,\; L_{\text{lin}} - w \cdot R_{\text{lin}}), \quad R'_{\text{lin}} = \max(0,\; R_{\text{lin}} - w \cdot L_{\text{lin}})
+   ```
+
    A single uniform weight $w$ or per-channel weights $(w_r, w_g, w_b)$ can be supplied to account for wavelength-dependent leakage in filters or polarizers.
 3. **Re-encode:** Convert the compensated linear values back to gamma space:
-   $$L' = (L'_{\text{lin}})^{1/\gamma}, \quad R' = (R'_{\text{lin}})^{1/\gamma}$$
+
+   ```math
+   L' = (L'_{\text{lin}})^{1/\gamma}, \quad R' = (R'_{\text{lin}})^{1/\gamma}
+   ```
 
 ## Features
 
