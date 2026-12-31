@@ -1,49 +1,65 @@
-#Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+# stereo-deghost
 
-#Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+Stereoscopic (left/right) crosstalk compensation ("deghosting") tool for SGI (`.sgi`, `.rgb`, `.rgba`, `.bw`) and DPX (`.dpx`) image sequences, built in modern C++20 on top of [`libsgi`](../libsgi) and [`libdpx`](../libdpx).
 
-Usage:
+## The Problem: Stereoscopic Crosstalk (Ghosting)
 
-3DProcess -i <in_file_name_pattern> -g <gamma> -f <weigh_factor_r [weigh_factor_g weigh_factor_b]> 
-	[-ol <output_directory_for_left_files> -or <output_directory_for_right_files]
+In stereoscopic 3D projection and display systems (polarized, active shutter, or anaglyph), imperfect optical or electronic separation between the left and right channels causes a fraction of one eye's image to leak into the other eye. This appears as faint double-edges or "ghosts" around high-contrast subjects, causing visual discomfort and degrading depth perception.
 
-	in_file_name_pattern specifies the files to be processed. The files names are assumed to be <file_pattern>_l.sgi and <file_pattern>_r.sgi
+## The Solution: Gamma-Linearized Crosstalk Subtraction
 
-	weigh_factor: one value (equal for all components) or three values
+Because light intensity adds linearly in the physical world (and in the eye/projector), crosstalk compensation must be performed in **linear light space** rather than gamma-encoded pixel space:
 
-	output_directories (optional). Specifies the output directories. Default is directory for input files.
-	Output file name will be <output_directory[left|right]>\<original_file_name>_p.<original_file_extension>
+1. **Linearize:** Convert encoded left and right pixel values to linear light using the target display's gamma:
+   $$L_{\text{lin}} = L^{\gamma}, \quad R_{\text{lin}} = R^{\gamma}$$
+2. **Compensate:** Subtract the weighted opposite-eye leakage per channel (clamped to zero):
+   $$L'_{\text{lin}} = \max(0,\; L_{\text{lin}} - w \cdot R_{\text{lin}}), \quad R'_{\text{lin}} = \max(0,\; R_{\text{lin}} - w \cdot L_{\text{lin}})$$
+   A single uniform weight $w$ or per-channel weights $(w_r, w_g, w_b)$ can be supplied to account for wavelength-dependent leakage in filters or polarizers.
+3. **Re-encode:** Convert the compensated linear values back to gamma space:
+   $$L' = (L'_{\text{lin}})^{1/\gamma}, \quad R' = (R'_{\text{lin}})^{1/\gamma}$$
 
-The program can accept only SGI files as input (*.rgb or *.sgi) stored as verbatim (not RLE). 
+## Features
 
-#Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+- **SGI support via `libsgi`:** 8-bit and 16-bit, uncompressed and RLE-compressed
+- **DPX support via `libdpx`:** 8-bit, 10-bit, 12-bit, and 16-bit, big-endian (`SDPX`) and little-endian (`XPDS`), packing modes 0/1/2
+- **Per-channel or uniform weighting:** Supports 1 global weight or 3 RGB weights
+- **Cross-platform:** Uses C++20 `std::filesystem` for `_l`/`_r` file pairing on Linux, macOS, and Windows
 
-Input files are located in .\In directory. The file names are File_####_l.sgi and File_####_r.sgi. Gamma is 2.3 and weigh factor is the same (0.03) for all components. 
+## Build & Test
 
-	3DProcess -i .\In\File_*.sgi -g 2.3 -f 0.03
+`CMakeLists.txt` locates `libsgi` and `libdpx` via `find_package` or falls back to sibling directories (`../libsgi` and `../libdpx`).
 
-The result files will be stored in .\In\ directory and they will be named File_####_l_p.sgi and File_####_r_p.sgi
+```bash
+cmake -B build
+cmake --build build
+./build/test_stereo_deghost
+```
 
-For the output to be in a different directory, use -o option
-	
-	3DProcess -i .\In\File_*.sgi -g 2.3 -f 0.03 -o .\Out\
+## Usage
 
-For different weigh factor for each channel:
-	
-	3DProcess -i .\In\File_*.sgi -g 2.3 -f 0.03 0.04 0.02 -o .\Out\
+```bash
+stereo-deghost -i <pattern_or_files> -g <gamma> -f <w_r [w_g w_b]> [options]
+```
 
-where weigh factor for red is 0.03, the one for blue is 0.04 and the one for green is 0.02
+### Options
 
-Notes: 
-1. If a path contains a file or directory name that has a space in it, that path must be put between quotes.
-Ex: c:\My Documents\File_* shoud be used as -i "C:\My Documents\File_*". If such a file name ist to be used for -o parameter, omit the final \. Use -o "C:\My Documents".	
+| Flag | Long Flag | Description |
+| :--- | :--- | :--- |
+| `-i` | `--input <pattern\|files...>` | Input file pattern (e.g. `./In/File_*.sgi`) or file list |
+| `-g` | `--gamma <value>` | Gamma value (e.g. `2.3`; `1.0` = linear) |
+| `-f` | `--weight <r [g b]>` | Crosstalk weight factor (1 value or 3 RGB values) |
+| `-o` | `--out-dir <dir>` | Output directory for both left and right files |
+| `-ol` | `--out-left <dir>` | Output directory for left files |
+| `-or` | `--out-right <dir>` | Output directory for right files |
+| | `--out-bits <8\|10\|12\|16>` | Override output bit depth (default: preserve input) |
+| `-h` | `--help` | Show help message |
 
-2. The usage of / instead of \ in the path should be avoided.
+### Examples
 
+```bash
+# Process SGI sequence in ./In with gamma 2.3 and uniform weight 0.03
+stereo-deghost -i "./In/File_*.sgi" -g 2.3 -f 0.03 -o ./Out
+
+# Process DPX sequence with per-channel weights and promote 10-bit to 12-bit output
+stereo-deghost --input "./In/Shot_*.dpx" --gamma 2.2 --weight 0.03 0.04 0.02 --out-bits 12 --out-dir ./Out
+```
