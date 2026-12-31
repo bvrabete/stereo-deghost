@@ -9,23 +9,35 @@ option(BUILD_TESTING "Build stereo-deghost tests" ON)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
+include(FetchContent)
+
 find_package(libsgi CONFIG QUIET)
 if(NOT TARGET libsgi::sgi)
+    set(LIBSGI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../libsgi/CMakeLists.txt")
-        set(LIBSGI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
         add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../libsgi" "${CMAKE_CURRENT_BINARY_DIR}/_deps/libsgi" EXCLUDE_FROM_ALL)
     else()
-        message(FATAL_ERROR "libsgi not found via find_package and ../libsgi does not exist.")
+        FetchContent_Declare(
+            libsgi
+            GIT_REPOSITORY https://github.com/bvrabete/lib-sgi.git
+            GIT_TAG v1.0.0
+        )
+        FetchContent_MakeAvailable(libsgi)
     endif()
 endif()
 
 find_package(libdpx CONFIG QUIET)
 if(NOT TARGET libdpx::dpx)
+    set(LIBDPX_BUILD_TESTS OFF CACHE BOOL "" FORCE)
     if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../libdpx/CMakeLists.txt")
-        set(LIBDPX_BUILD_TESTS OFF CACHE BOOL "" FORCE)
         add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../libdpx" "${CMAKE_CURRENT_BINARY_DIR}/_deps/libdpx" EXCLUDE_FROM_ALL)
     else()
-        message(FATAL_ERROR "libdpx not found via find_package and ../libdpx does not exist.")
+        FetchContent_Declare(
+            libdpx
+            GIT_REPOSITORY https://github.com/bvrabete/lib-dpx.git
+            GIT_TAG v1.0.0
+        )
+        FetchContent_MakeAvailable(libdpx)
     endif()
 endif()
 

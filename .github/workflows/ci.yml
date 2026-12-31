@@ -16,30 +16,14 @@ jobs:
         os: [ ubuntu-latest, macos-latest, windows-latest ]
 
     steps:
-      - name: Checkout stereo-deghost
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          path: stereo-deghost
-
-      # Assumes sibling repositories under the same GitHub owner.
-      # Update repository names if hosted under a different owner.
-      - name: Checkout libsgi
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ github.repository_owner }}/lib-sgi
-          path: libsgi
-
-      - name: Checkout libdpx
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ github.repository_owner }}/lib-dpx
-          path: libdpx
 
       - name: Configure CMake
-        run: cmake -S stereo-deghost -B stereo-deghost/build -DBUILD_TESTING=ON
+        run: cmake -B build -DBUILD_TESTING=ON
 
       - name: Build
-        run: cmake --build stereo-deghost/build --config Release
+        run: cmake --build build --config Release
 
       - name: Run Unit Tests
-        run: ctest --test-dir stereo-deghost/build -C Release --output-on-failure
+        run: ctest --test-dir build -C Release --output-on-failure

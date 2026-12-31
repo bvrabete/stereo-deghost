@@ -27,7 +27,7 @@ Because light intensity adds linearly in the physical world (and in the eye/proj
 
 ## Build & Test
 
-`CMakeLists.txt` locates `libsgi` and `libdpx` via `find_package` or falls back to sibling directories (`../libsgi` and `../libdpx`).
+`CMakeLists.txt` locates `libsgi` and `libdpx` via `find_package`, falls back to sibling directories (`../libsgi` and `../libdpx`), or fetches tagged releases (`v1.0.0`) automatically via CMake `FetchContent`.
 
 ```bash
 cmake -B build
