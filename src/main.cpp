@@ -30,6 +30,12 @@ int main(int argc, char* argv[]) {
         proc3d::print_usage(std::cout);
         return 0;
     }
+    if (parsed.options.show_version) {
+        std::cout << "stereo-deghost " << STEREO_DEGHOST_VERSION
+                  << " (libsgi " << sgi_version()
+                  << ", libdpx " << dpx_version() << ")\n";
+        return 0;
+    }
 
     const auto& opts = parsed.options;
     std::error_code ec;

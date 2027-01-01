@@ -22,6 +22,7 @@ struct CliOptions {
     std::optional<std::filesystem::path> out_right_dir;
     std::optional<uint8_t> out_bits;
     bool show_help = false;
+    bool show_version = false;
 };
 
 struct CliParseResult {

@@ -74,6 +74,7 @@ void print_usage(std::ostream& os) {
        << "  -ol, --out-left <dir>             Output directory for left files\n"
        << "  -or, --out-right <dir>            Output directory for right files\n"
        << "       --out-bits <8|10|12|16>      Override output bit depth (default: preserve input)\n"
+       << "  -V,  --version                    Show version information\n"
        << "  -h,  --help                       Show this help message\n";
 }
 
@@ -90,6 +91,11 @@ CliParseResult parse_cli(int argc, const char* const* argv) {
         if (arg == "-h" || arg == "--help") {
             res.ok = true;
             res.options.show_help = true;
+            return res;
+        }
+        if (arg == "-V" || arg == "--version") {
+            res.ok = true;
+            res.options.show_version = true;
             return res;
         }
 

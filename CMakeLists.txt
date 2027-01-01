@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.16)
 project(stereo-deghost VERSION 2.0.0 LANGUAGES C CXX)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -47,6 +49,7 @@ add_library(3dprocess_core STATIC
     src/cli.cpp
 )
 target_include_directories(3dprocess_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_compile_definitions(3dprocess_core PUBLIC STEREO_DEGHOST_VERSION="${PROJECT_VERSION}")
 target_link_libraries(3dprocess_core PUBLIC libsgi::sgi libdpx::dpx)
 
 add_executable(stereo-deghost src/main.cpp)

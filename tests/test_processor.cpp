@@ -82,10 +82,11 @@ void test_sgi_and_dpx_end_to_end() {
 
     // Test CLI wildcard pairing
     const std::string pattern = (tmp_dir / "shot_*.sgi").string();
+    const std::string out_dir_str = tmp_dir.string();
     const char* argv[] = {
         "stereo-deghost", "--input", pattern.c_str(),
         "--gamma", "2.2", "--weight", "0.1", "0.2", "0.3",
-        "--out-dir", tmp_dir.string().c_str()
+        "--out-dir", out_dir_str.c_str()
     };
     const auto cli = proc3d::parse_cli(11, argv);
     CHECK(cli.ok);

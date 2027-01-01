@@ -64,6 +64,7 @@ stereo-deghost -i <pattern_or_files> -g <gamma> -f <w_r [w_g w_b]> [options]
 | `-ol` | `--out-left <dir>` | Output directory for left files |
 | `-or` | `--out-right <dir>` | Output directory for right files |
 | | `--out-bits <8\|10\|12\|16>` | Override output bit depth (default: preserve input) |
+| `-V` | `--version` | Show version information |
 | `-h` | `--help` | Show help message |
 
 ### Examples
