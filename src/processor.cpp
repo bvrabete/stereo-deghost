@@ -1,3 +1,8 @@
+/*
+ * processor.cpp - Gamma LUT and stereoscopic crosstalk compensation implementation
+ * Copyright (c) 2026 Brad Vrabete (MIT License)
+ */
+
 #include "processor.hpp"
 
 #include <algorithm>
@@ -6,8 +11,7 @@
 
 namespace proc3d {
 
-GammaLut::GammaLut(double gamma, uint32_t max_val)
-    : gamma_(gamma), max_val_(max_val) {
+GammaLut::GammaLut(double gamma, uint32_t max_val) : gamma_(gamma), max_val_(max_val) {
     if (gamma <= 0.0) {
         throw std::invalid_argument("Gamma must be positive");
     }
@@ -35,10 +39,8 @@ uint16_t GammaLut::to_gamma(double linear) const noexcept {
     return static_cast<uint16_t>(std::clamp(std::round(encoded), 0.0, dmax));
 }
 
-void process_stereo_pair(ImageBuffer& left,
-                         ImageBuffer& right,
-                         double gamma,
-                         const std::array<double, 3>& weight_factors) {
+void process_stereo_pair(ImageBuffer &left, ImageBuffer &right, double gamma,
+                         const std::array<double, 3> &weight_factors) {
     const bool use_gamma = (gamma != 1.0);
     const uint32_t max_val = left.max_value();
     std::vector<GammaLut> lut_storage;
@@ -69,8 +71,10 @@ void process_stereo_pair(ImageBuffer& left,
                 left.samples[base + c] = lut_storage[0].to_gamma(l_out);
                 right.samples[base + c] = lut_storage[0].to_gamma(r_out);
             } else {
-                left.samples[base + c] = static_cast<uint16_t>(std::clamp(std::round(l_out), 0.0, static_cast<double>(max_val)));
-                right.samples[base + c] = static_cast<uint16_t>(std::clamp(std::round(r_out), 0.0, static_cast<double>(max_val)));
+                left.samples[base + c] = static_cast<uint16_t>(
+                    std::clamp(std::round(l_out), 0.0, static_cast<double>(max_val)));
+                right.samples[base + c] = static_cast<uint16_t>(
+                    std::clamp(std::round(r_out), 0.0, static_cast<double>(max_val)));
             }
         }
     }

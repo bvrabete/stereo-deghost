@@ -6,18 +6,47 @@ on:
   pull_request:
     branches: [ main, master ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
-  build-and-test:
+  linux:
+    name: ubuntu-24.04
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check formatting
+        run: |
+          if ! command -v clang-format >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y clang-format
+          fi
+          clang-format --dry-run --Werror src/*.hpp src/*.cpp tests/*.cpp
+
+      - name: Configure CMake
+        run: cmake -B build -DBUILD_TESTING=ON
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Run Unit Tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+  cross-platform:
     name: ${{ matrix.os }}
+    needs: linux
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest, macos-latest, windows-latest ]
+        os: [ macos-15, windows-2025 ]
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Configure CMake
         run: cmake -B build -DBUILD_TESTING=ON

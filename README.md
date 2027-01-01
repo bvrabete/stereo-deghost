@@ -39,7 +39,7 @@ $$
 
 ## Build & Test
 
-`CMakeLists.txt` locates `libsgi` and `libdpx` via `find_package`, falls back to sibling directories (`../libsgi` and `../libdpx`), or fetches tagged releases (`v1.0.0`) automatically via CMake `FetchContent`.
+`CMakeLists.txt` locates `libsgi` and `libdpx` via `find_package`, falls back to sibling directories (`../libsgi` and `../libdpx`), or fetches tagged releases (`v1.1.1`) automatically via CMake `FetchContent`.
 
 ```bash
 cmake -B build
@@ -64,6 +64,7 @@ stereo-deghost -i <pattern_or_files> -g <gamma> -f <w_r [w_g w_b]> [options]
 | `-ol` | `--out-left <dir>` | Output directory for left files |
 | `-or` | `--out-right <dir>` | Output directory for right files |
 | | `--out-bits <8\|10\|12\|16>` | Override output bit depth (default: preserve input) |
+| `-V` | `--version` | Show version information |
 | `-h` | `--help` | Show help message |
 
 ### Examples

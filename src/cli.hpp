@@ -1,3 +1,8 @@
+/*
+ * cli.hpp - Command-line parsing and left/right file pairing API
+ * Copyright (c) 2026 Brad Vrabete (MIT License)
+ */
+
 #pragma once
 
 #include <array>
@@ -22,6 +27,7 @@ struct CliOptions {
     std::optional<std::filesystem::path> out_right_dir;
     std::optional<uint8_t> out_bits;
     bool show_help = false;
+    bool show_version = false;
 };
 
 struct CliParseResult {
@@ -30,8 +36,8 @@ struct CliParseResult {
     CliOptions options;
 };
 
-[[nodiscard]] CliParseResult parse_cli(int argc, const char* const* argv);
+[[nodiscard]] CliParseResult parse_cli(int argc, const char *const *argv);
 
-void print_usage(std::ostream& os);
+void print_usage(std::ostream &os);
 
 } // namespace proc3d
