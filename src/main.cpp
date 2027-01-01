@@ -32,8 +32,9 @@ int main(int argc, char* argv[]) {
     }
     if (parsed.options.show_version) {
         std::cout << "stereo-deghost " << STEREO_DEGHOST_VERSION
-                  << " (libsgi " << sgi_version()
-                  << ", libdpx " << dpx_version() << ")\n";
+                  << " (libsgi " << LIBSGI_VERSION_MAJOR << '.' << LIBSGI_VERSION_MINOR << '.' << LIBSGI_VERSION_PATCH
+                  << ", libdpx " << LIBDPX_VERSION_MAJOR << '.' << LIBDPX_VERSION_MINOR << '.' << LIBDPX_VERSION_PATCH
+                  << ")\n";
         return 0;
     }
 

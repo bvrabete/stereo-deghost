@@ -3,3 +3,22 @@ build/
 *.a
 *.so
 *.so.*
+*.lib
+
+# local compiler commands
+compile_commands.json
+
+# CMake intermediate files
+CMakeFiles/*
+*.cmake
+CMakeCache.txt
+Makefile
+*.pc
+_deps 
+
+# test binary
+test_*
+
+# executable
+*stereo-deghost
+
