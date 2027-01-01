@@ -1,3 +1,8 @@
+/*
+ * image_io.cpp - Unified SGI and DPX image I/O implementation for stereo-deghost
+ * Copyright (c) 2026 Brad Vrabete (MIT License)
+ */
+
 #include "image_io.hpp"
 
 #include <algorithm>
@@ -9,26 +14,27 @@ namespace proc3d {
 
 namespace {
 
-std::string lowercase_ext(const std::filesystem::path& path) {
+std::string lowercase_ext(const std::filesystem::path &path) {
     std::string ext = path.extension().string();
     std::transform(ext.begin(), ext.end(), ext.begin(),
                    [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     return ext;
 }
 
-template <typename T, auto Deleter>
-struct UniqueHandle {
-    T* ptr = nullptr;
+template <typename T, auto Deleter> struct UniqueHandle {
+    T *ptr = nullptr;
     UniqueHandle() = default;
-    explicit UniqueHandle(T* p) : ptr(p) {}
-    ~UniqueHandle() { if (ptr) Deleter(ptr); }
-    UniqueHandle(const UniqueHandle&) = delete;
-    UniqueHandle& operator=(const UniqueHandle&) = delete;
+    explicit UniqueHandle(T *p) : ptr(p) {}
+    ~UniqueHandle() {
+        if (ptr) Deleter(ptr);
+    }
+    UniqueHandle(const UniqueHandle &) = delete;
+    UniqueHandle &operator=(const UniqueHandle &) = delete;
 };
 
 } // namespace
 
-std::optional<ImageFormat> detect_format(const std::filesystem::path& path) {
+std::optional<ImageFormat> detect_format(const std::filesystem::path &path) {
     const std::string ext = lowercase_ext(path);
     if (ext == ".sgi" || ext == ".rgb" || ext == ".rgba" || ext == ".bw") {
         return ImageFormat::Sgi;
@@ -39,7 +45,7 @@ std::optional<ImageFormat> detect_format(const std::filesystem::path& path) {
     return std::nullopt;
 }
 
-IoResult load_image(const std::filesystem::path& path, ImageBuffer& out) {
+IoResult load_image(const std::filesystem::path &path, ImageBuffer &out) {
     const auto fmt = detect_format(path);
     if (!fmt.has_value()) {
         return {false, "Unsupported file extension: " + path.string()};
@@ -49,13 +55,14 @@ IoResult load_image(const std::filesystem::path& path, ImageBuffer& out) {
     out.format = *fmt;
 
     if (*fmt == ImageFormat::Sgi) {
-        void* raw = nullptr;
+        void *raw = nullptr;
         size_t raw_size = 0;
         const sgi_status_t st = sgi_read_file(path.string().c_str(), &out.sgi_hdr,
                                               SGI_LAYOUT_INTERLEAVED, &raw, &raw_size);
         UniqueHandle<void, sgi_free> guard(raw);
         if (st != SGI_OK) {
-            return {false, std::string("libsgi error reading ") + path.string() + ": " + sgi_strerror(st)};
+            return {false,
+                    std::string("libsgi error reading ") + path.string() + ": " + sgi_strerror(st)};
         }
 
         out.width = out.sgi_hdr.xsize;
@@ -67,27 +74,28 @@ IoResult load_image(const std::filesystem::path& path, ImageBuffer& out) {
         const size_t count = static_cast<size_t>(out.width) * out.height * out.channels;
         out.samples.resize(count);
         if (out.sgi_hdr.bpc == 1) {
-            const auto* src = static_cast<const uint8_t*>(raw);
+            const auto *src = static_cast<const uint8_t *>(raw);
             for (size_t i = 0; i < count; ++i) {
                 out.samples[i] = src[i];
             }
         } else {
-            const auto* src = static_cast<const uint16_t*>(raw);
+            const auto *src = static_cast<const uint16_t *>(raw);
             std::copy_n(src, count, out.samples.begin());
         }
         return {true, {}};
     }
 
     // DPX
-    void* raw = nullptr;
+    void *raw = nullptr;
     size_t raw_size = 0;
     const dpx_status_t st = dpx_read_file(path.string().c_str(), &out.dpx_hdr, &raw, &raw_size);
     UniqueHandle<void, dpx_free> guard(raw);
     if (st != DPX_OK) {
-        return {false, std::string("libdpx error reading ") + path.string() + ": " + dpx_strerror(st)};
+        return {false,
+                std::string("libdpx error reading ") + path.string() + ": " + dpx_strerror(st)};
     }
 
-    const dpx_image_element_t& el = out.dpx_hdr.image.elements[0];
+    const dpx_image_element_t &el = out.dpx_hdr.image.elements[0];
     out.width = out.dpx_hdr.image.pixels_per_line;
     out.height = out.dpx_hdr.image.lines_per_element;
     out.channels = dpx_descriptor_components(el.descriptor);
@@ -97,19 +105,18 @@ IoResult load_image(const std::filesystem::path& path, ImageBuffer& out) {
     const size_t count = static_cast<size_t>(out.width) * out.height * out.channels;
     out.samples.resize(count);
     if (out.bit_depth == 8) {
-        const auto* src = static_cast<const uint8_t*>(raw);
+        const auto *src = static_cast<const uint8_t *>(raw);
         for (size_t i = 0; i < count; ++i) {
             out.samples[i] = src[i];
         }
     } else {
-        const auto* src = static_cast<const uint16_t*>(raw);
+        const auto *src = static_cast<const uint16_t *>(raw);
         std::copy_n(src, count, out.samples.begin());
     }
     return {true, {}};
 }
 
-IoResult save_image(const std::filesystem::path& path,
-                    const ImageBuffer& img,
+IoResult save_image(const std::filesystem::path &path, const ImageBuffer &img,
                     std::optional<uint8_t> out_bits) {
     const uint8_t target_bits = out_bits.value_or(img.bit_depth);
     const size_t count = img.samples.size();
@@ -138,20 +145,22 @@ IoResult save_image(const std::filesystem::path& path,
             for (size_t i = 0; i < count; ++i) {
                 buf[i] = static_cast<uint8_t>(scale_sample(img.samples[i]));
             }
-            const sgi_status_t st = sgi_write_file(path.string().c_str(), &hdr,
-                                                   SGI_LAYOUT_INTERLEAVED, buf.data());
+            const sgi_status_t st =
+                sgi_write_file(path.string().c_str(), &hdr, SGI_LAYOUT_INTERLEAVED, buf.data());
             if (st != SGI_OK) {
-                return {false, std::string("libsgi error writing ") + path.string() + ": " + sgi_strerror(st)};
+                return {false, std::string("libsgi error writing ") + path.string() + ": " +
+                                   sgi_strerror(st)};
             }
         } else {
             std::vector<uint16_t> buf(count);
             for (size_t i = 0; i < count; ++i) {
                 buf[i] = scale_sample(img.samples[i]);
             }
-            const sgi_status_t st = sgi_write_file(path.string().c_str(), &hdr,
-                                                   SGI_LAYOUT_INTERLEAVED, buf.data());
+            const sgi_status_t st =
+                sgi_write_file(path.string().c_str(), &hdr, SGI_LAYOUT_INTERLEAVED, buf.data());
             if (st != SGI_OK) {
-                return {false, std::string("libsgi error writing ") + path.string() + ": " + sgi_strerror(st)};
+                return {false, std::string("libsgi error writing ") + path.string() + ": " +
+                                   sgi_strerror(st)};
             }
         }
         return {true, {}};
@@ -163,12 +172,11 @@ IoResult save_image(const std::filesystem::path& path,
     }
 
     dpx_header_t hdr = img.dpx_hdr;
-    dpx_image_element_t& el = hdr.image.elements[0];
+    dpx_image_element_t &el = hdr.image.elements[0];
     el.bit_depth = target_bits;
     el.high_data = (1u << target_bits) - 1u;
     if (target_bits == 10 || target_bits == 12) {
-        if (el.packing != DPX_PACKING_PACKED &&
-            el.packing != DPX_PACKING_FILLED_A &&
+        if (el.packing != DPX_PACKING_PACKED && el.packing != DPX_PACKING_FILLED_A &&
             el.packing != DPX_PACKING_FILLED_B) {
             el.packing = DPX_PACKING_FILLED_A;
         }
@@ -183,7 +191,8 @@ IoResult save_image(const std::filesystem::path& path,
         }
         const dpx_status_t st = dpx_write_file(path.string().c_str(), &hdr, buf.data());
         if (st != DPX_OK) {
-            return {false, std::string("libdpx error writing ") + path.string() + ": " + dpx_strerror(st)};
+            return {false,
+                    std::string("libdpx error writing ") + path.string() + ": " + dpx_strerror(st)};
         }
     } else {
         std::vector<uint16_t> buf(count);
@@ -192,7 +201,8 @@ IoResult save_image(const std::filesystem::path& path,
         }
         const dpx_status_t st = dpx_write_file(path.string().c_str(), &hdr, buf.data());
         if (st != DPX_OK) {
-            return {false, std::string("libdpx error writing ") + path.string() + ": " + dpx_strerror(st)};
+            return {false,
+                    std::string("libdpx error writing ") + path.string() + ": " + dpx_strerror(st)};
         }
     }
 

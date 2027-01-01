@@ -1,15 +1,20 @@
+/*
+ * test_processor.cpp - Unit and end-to-end tests for stereo-deghost
+ * Copyright (c) 2026 Brad Vrabete (MIT License)
+ */
+
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
 
-#define CHECK(cond)                                                              \
-    do {                                                                         \
-        if (!(cond)) {                                                           \
-            std::cerr << "Check failed: " << #cond << " at " << __FILE__ << ":"  \
-                      << __LINE__ << '\n';                                       \
-            std::abort();                                                        \
-        }                                                                        \
+#define CHECK(cond)                                                                                \
+    do {                                                                                           \
+        if (!(cond)) {                                                                             \
+            std::cerr << "Check failed: " << #cond << " at " << __FILE__ << ":" << __LINE__        \
+                      << '\n';                                                                     \
+            std::abort();                                                                          \
+        }                                                                                          \
     } while (false)
 
 #include "cli.hpp"
@@ -45,7 +50,8 @@ void test_stereo_crosstalk_linear_and_alpha() {
 
     proc3d::process_stereo_pair(left, right, 1.0, {0.1, 0.2, 0.5});
 
-    // Pixel 0: L_r = 200 - 100*0.1 = 190, L_g = 100 - 50*0.2 = 90, L_b = 50 - 100*0.5 = 0, alpha=255
+    // Pixel 0: L_r = 200 - 100*0.1 = 190, L_g = 100 - 50*0.2 = 90, L_b = 50 - 100*0.5 = 0,
+    // alpha=255
     CHECK(left.samples[0] == 190);
     CHECK(left.samples[1] == 90);
     CHECK(left.samples[2] == 0);
@@ -83,11 +89,9 @@ void test_sgi_and_dpx_end_to_end() {
     // Test CLI wildcard pairing
     const std::string pattern = (tmp_dir / "shot_*.sgi").string();
     const std::string out_dir_str = tmp_dir.string();
-    const char* argv[] = {
-        "stereo-deghost", "--input", pattern.c_str(),
-        "--gamma", "2.2", "--weight", "0.1", "0.2", "0.3",
-        "--out-dir", out_dir_str.c_str()
-    };
+    const char *argv[] = {"stereo-deghost",   "--input", pattern.c_str(), "--gamma", "2.2",
+                          "--weight",         "0.1",     "0.2",           "0.3",     "--out-dir",
+                          out_dir_str.c_str()};
     const auto cli = proc3d::parse_cli(11, argv);
     CHECK(cli.ok);
     CHECK(cli.options.pairs.size() == 1);

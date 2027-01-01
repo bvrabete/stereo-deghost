@@ -19,6 +19,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Check formatting
+        run: |
+          if ! command -v clang-format >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y clang-format
+          fi
+          clang-format --dry-run --Werror src/*.hpp src/*.cpp tests/*.cpp
+
       - name: Configure CMake
         run: cmake -B build -DBUILD_TESTING=ON
 

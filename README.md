@@ -39,7 +39,7 @@ $$
 
 ## Build & Test
 
-`CMakeLists.txt` locates `libsgi` and `libdpx` via `find_package`, falls back to sibling directories (`../libsgi` and `../libdpx`), or fetches tagged releases (`v1.1.0`) automatically via CMake `FetchContent`.
+`CMakeLists.txt` locates `libsgi` and `libdpx` via `find_package`, falls back to sibling directories (`../libsgi` and `../libdpx`), or fetches tagged releases (`v1.1.1`) automatically via CMake `FetchContent`.
 
 ```bash
 cmake -B build

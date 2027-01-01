@@ -1,3 +1,8 @@
+/*
+ * cli.cpp - Command-line parsing and cross-platform _l/_r file pairing
+ * Copyright (c) 2026 Brad Vrabete (MIT License)
+ */
+
 #include "cli.hpp"
 
 #include <algorithm>
@@ -12,9 +17,9 @@ namespace {
 bool wildcard_match(std::string_view pattern, std::string_view text) {
     size_t p = 0, t = 0, star = std::string_view::npos, match = 0;
     while (t < text.size()) {
-        if (p < pattern.size() && (pattern[p] == '?' ||
-            std::tolower(static_cast<unsigned char>(pattern[p])) ==
-            std::tolower(static_cast<unsigned char>(text[t])))) {
+        if (p < pattern.size() &&
+            (pattern[p] == '?' || std::tolower(static_cast<unsigned char>(pattern[p])) ==
+                                      std::tolower(static_cast<unsigned char>(text[t])))) {
             ++p;
             ++t;
         } else if (p < pattern.size() && pattern[p] == '*') {
@@ -27,17 +32,19 @@ bool wildcard_match(std::string_view pattern, std::string_view text) {
             return false;
         }
     }
-    while (p < pattern.size() && pattern[p] == '*') ++p;
+    while (p < pattern.size() && pattern[p] == '*')
+        ++p;
     return p == pattern.size();
 }
 
 enum class Side { None, Left, Right };
 
-Side classify_side(const std::filesystem::path& p) {
+Side classify_side(const std::filesystem::path &p) {
     std::string stem = p.stem().string();
     std::string lower;
     lower.reserve(stem.size());
-    for (unsigned char c : stem) lower.push_back(static_cast<char>(std::tolower(c)));
+    for (unsigned char c : stem)
+        lower.push_back(static_cast<char>(std::tolower(c)));
 
     if (lower.find("_l_") != std::string::npos ||
         (lower.size() >= 2 && lower.compare(lower.size() - 2, 2, "_l") == 0)) {
@@ -50,35 +57,37 @@ Side classify_side(const std::filesystem::path& p) {
     return Side::None;
 }
 
-bool parse_double(const char* s, double& out) {
+bool parse_double(const char *s, double &out) {
     if (!s || *s == '\0') return false;
-    char* end = nullptr;
+    char *end = nullptr;
     out = std::strtod(s, &end);
     return end != s && *end == '\0';
 }
 
-bool is_flag(const char* s) {
+bool is_flag(const char *s) {
     return s && s[0] == '-' && s[1] != '\0' && !std::isdigit(static_cast<unsigned char>(s[1]));
 }
 
 } // namespace
 
-void print_usage(std::ostream& os) {
+void print_usage(std::ostream &os) {
     os << "Usage:\n"
        << "  stereo-deghost -i <pattern_or_files> -g <gamma> -f <w_r [w_g w_b]> [options]\n\n"
        << "Options:\n"
-       << "  -i,  --input <pattern|files...>   Input file pattern (e.g. ./In/File_*.sgi) or file list\n"
+       << "  -i,  --input <pattern|files...>   Input file pattern (e.g. ./In/File_*.sgi) or file "
+          "list\n"
        << "  -g,  --gamma <value>              Gamma value (e.g. 2.3; 1.0 = linear)\n"
        << "  -f,  --weight <r [g b]>           Crosstalk weight factor (1 value or 3 RGB values)\n"
        << "  -o,  --out-dir <dir>              Output directory for both left and right files\n"
        << "  -ol, --out-left <dir>             Output directory for left files\n"
        << "  -or, --out-right <dir>            Output directory for right files\n"
-       << "       --out-bits <8|10|12|16>      Override output bit depth (default: preserve input)\n"
+       << "       --out-bits <8|10|12|16>      Override output bit depth (default: preserve "
+          "input)\n"
        << "  -V,  --version                    Show version information\n"
        << "  -h,  --help                       Show this help message\n";
 }
 
-CliParseResult parse_cli(int argc, const char* const* argv) {
+CliParseResult parse_cli(int argc, const char *const *argv) {
     CliParseResult res;
     std::vector<std::string> input_args;
     bool has_input = false;
@@ -109,7 +118,8 @@ CliParseResult parse_cli(int argc, const char* const* argv) {
                 input_args.emplace_back(argv[++i]);
             }
         } else if (arg == "-g" || arg == "--gamma") {
-            if (i + 1 >= argc || !parse_double(argv[i + 1], res.options.gamma) || res.options.gamma <= 0.0) {
+            if (i + 1 >= argc || !parse_double(argv[i + 1], res.options.gamma) ||
+                res.options.gamma <= 0.0) {
                 res.error = "Invalid or missing value for " + std::string(arg);
                 return res;
             }
@@ -177,10 +187,11 @@ CliParseResult parse_cli(int argc, const char* const* argv) {
 
     // Expand patterns or collect explicit files
     std::vector<std::filesystem::path> matched_files;
-    for (const auto& raw : input_args) {
+    for (const auto &raw : input_args) {
         if (raw.find('*') != std::string::npos || raw.find('?') != std::string::npos) {
             const std::filesystem::path pat_path(raw);
-            const std::filesystem::path dir = pat_path.has_parent_path() ? pat_path.parent_path() : std::filesystem::path(".");
+            const std::filesystem::path dir =
+                pat_path.has_parent_path() ? pat_path.parent_path() : std::filesystem::path(".");
             const std::string pat_name = pat_path.filename().string();
 
             std::error_code ec;
@@ -188,8 +199,9 @@ CliParseResult parse_cli(int argc, const char* const* argv) {
                 res.error = "Input directory does not exist: " + dir.string();
                 return res;
             }
-            for (const auto& entry : std::filesystem::directory_iterator(dir, ec)) {
-                if (entry.is_regular_file(ec) && wildcard_match(pat_name, entry.path().filename().string())) {
+            for (const auto &entry : std::filesystem::directory_iterator(dir, ec)) {
+                if (entry.is_regular_file(ec) &&
+                    wildcard_match(pat_name, entry.path().filename().string())) {
                     matched_files.push_back(entry.path());
                 }
             }
@@ -200,10 +212,12 @@ CliParseResult parse_cli(int argc, const char* const* argv) {
 
     std::vector<std::filesystem::path> lefts;
     std::vector<std::filesystem::path> rights;
-    for (const auto& p : matched_files) {
+    for (const auto &p : matched_files) {
         const Side s = classify_side(p);
-        if (s == Side::Left) lefts.push_back(p);
-        else if (s == Side::Right) rights.push_back(p);
+        if (s == Side::Left)
+            lefts.push_back(p);
+        else if (s == Side::Right)
+            rights.push_back(p);
     }
 
     std::sort(lefts.begin(), lefts.end());

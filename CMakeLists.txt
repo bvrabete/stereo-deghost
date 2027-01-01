@@ -22,7 +22,7 @@ if(NOT TARGET libsgi::sgi)
         FetchContent_Declare(
             libsgi
             GIT_REPOSITORY https://github.com/bvrabete/lib-sgi.git
-            GIT_TAG v1.1.0
+            GIT_TAG v1.1.1
         )
         FetchContent_MakeAvailable(libsgi)
     endif()
@@ -37,7 +37,7 @@ if(NOT TARGET libdpx::dpx)
         FetchContent_Declare(
             libdpx
             GIT_REPOSITORY https://github.com/bvrabete/lib-dpx.git
-            GIT_TAG v1.1.0
+            GIT_TAG v1.1.1
         )
         FetchContent_MakeAvailable(libdpx)
     endif()
