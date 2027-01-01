@@ -10,6 +10,7 @@
         "editor.defaultFormatter": "ms-vscode.cpptools",
         "editor.formatOnSave": true
     },
+    "sonarlint.pathToCompileCommands": "${workspaceFolder}/build/compile_commands.json",
     "cSpell.allowCompoundWords": true,
     "cSpell.language": "en-GB",
     "cSpell.words": [
